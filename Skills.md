@@ -1,28 +1,19 @@
 # Skills
 
 Skills drive remote writes — the binary produces a plan; a skill applies it.
+Install skills via your AI coding assistant (Claude Code, Cursor, etc.).
 
 ## sync-to-github-issues
 
----
-name: sync-to-github-issues
-description: Sync an OpenSpec change's tasks to GitHub Issues using the deterministic specutil CLI for planning and the gh CLI for the remote writes. Use when the user wants to push, sync, or reconcile OpenSpec tasks as GitHub Issues, or asks to "create GitHub issues" from a change.
-license: MIT
-compatibility: Requires the specutil binary on PATH and the gh CLI authenticated.
-allowed-tools: Bash(specutil:*) Bash(gh:*) AskUserQuestion
-metadata:
-  author: specutil
-  version: "1.0"
----
+Sync an OpenSpec change's tasks to GitHub Issues using specutil CLI for planning and the gh CLI for the remote writes. Use when the user wants to push, sync, or reconcile OpenSpec tasks as GitHub Issues, or asks to "create GitHub issues" from a change.
+
 
 # Sync OpenSpec tasks to GitHub Issues
 
-This skill is the **apply** half of specutil's determinism boundary. The
-`specutil` binary is pure and never touches the network: it parses the change,
-computes a deterministic plan with pre-rendered issue bodies, and owns the
-local identity map (lockfile). You, the agent, are the **only** thing that
-calls the GitHub API — via `gh issue` — and every local-state mutation routes
-back through `specutil lock set`.
+The `specutil` binary reads your local change artifacts and produces a plan
+with pre-rendered issue bodies; it never touches the network. You, the agent,
+are the **only** thing that calls the GitHub API — via `gh issue` — and every
+local-state mutation routes back through `specutil lock set`.
 
 Never reimplement planning, label derivation, or body rendering. If you need
 to know what to do, ask the binary.
@@ -37,7 +28,7 @@ to know what to do, ask the binary.
 
 ## Flow: plan → review → write → lock set
 
-### 1. Plan (deterministic, offline)
+### 1. Plan
 
 ```bash
 specutil plan --change <change> --target github-issues
@@ -56,35 +47,18 @@ This emits JSON to stdout. Each operation in the `operations` array includes a
       "identity": "01ac2154...",
       "contentHash": "b649...",
       "title": "1.1 Add login form",
-      "ref": "1.1",
-      "github": {
-        "labels": ["phase:foundation"],
-        "milestone": "add-auth",
-        "body": "**Change:** add-auth\n**Phase:** Foundation\n..."
-      }
-    },
-    {
 
 ## sync-to-linear
 
----
-name: sync-to-linear
-description: Sync an OpenSpec change's tasks to Linear issues using the deterministic specutil CLI for planning and the Linear MCP tools for the remote writes. Use when the user wants to push, sync, or reconcile OpenSpec tasks as Linear issues, or asks to "create Linear tickets" from a change.
-license: MIT
-compatibility: Requires the specutil binary on PATH and the Linear MCP server connected.
-allowed-tools: Bash(specutil:*) mcp__claude_ai_Linear__save_issue mcp__claude_ai_Linear__get_issue mcp__claude_ai_Linear__list_teams AskUserQuestion
-metadata:
-  author: specutil
-  version: "1.0"
----
+Sync an OpenSpec change's tasks to Linear issues using specutil CLI for planning and the Linear MCP tools for the remote writes. Use when the user wants to push, sync, or reconcile OpenSpec tasks as Linear issues, or asks to "create Linear tickets" from a change.
+
 
 # Sync OpenSpec tasks to Linear
 
-This skill is the **apply** half of specutil's determinism boundary. The
-`specutil` binary is pure and never touches the network: it parses the change,
-computes a deterministic plan, and owns the local identity map (lockfile). You,
-the agent, are the **only** thing that talks to Linear — via the Linear MCP
-tools — and every local-state mutation routes back through `specutil lock set`.
+The `specutil` binary reads your local change artifacts and produces a plan; it
+never touches the network. You, the agent, are the **only** thing that talks to
+Linear — via the Linear MCP tools — and every local-state mutation routes back
+through `specutil lock set`.
 
 Never reimplement planning, hashing, or diffing here. If you need to know what
 to do, ask the binary.
@@ -100,7 +74,7 @@ to do, ask the binary.
 
 ## Flow: plan → review → write → lock set
 
-### 1. Plan (deterministic, offline)
+### 1. Plan
 
 ```bash
 specutil plan <change> --target linear
@@ -118,36 +92,18 @@ This emits `plan.json` to stdout:
     { "kind": "orphan", "identity": "ghost...", "externalId": "ENG-7", "title": "Removed task" }
   ]
 }
-```
-
-Operation kinds:
-- **create** — no lock entry; you will create a new Linear issue.
-- **update** — lock entry exists but the task content changed; you will update
-  the existing issue named by `externalId`.
-- **orphan** — a lock entry whose task no longer exists locally; the binary will
-  not delete anything. Surface it to the user and let them decide (close the
-  Linear issue, leave it, or remove the lock entry).
 
 ## sync-to-notion
 
----
-name: sync-to-notion
-description: Sync an OpenSpec change to Notion as an RFC or design doc using the deterministic specutil CLI for rendering/planning and the Notion MCP tools for the remote writes. Use when the user wants to push, sync, or publish an OpenSpec proposal as a Notion RFC or a spec as a Notion design doc.
-license: MIT
-compatibility: Requires the specutil binary on PATH and the Notion MCP server connected.
-allowed-tools: Bash(specutil:*) mcp__claude_ai_Notion__notion-create-pages mcp__claude_ai_Notion__notion-update-page mcp__claude_ai_Notion__notion-fetch AskUserQuestion
-metadata:
-  author: specutil
-  version: "1.0"
----
+Sync an OpenSpec change to Notion as an RFC or design doc using specutil CLI for rendering/planning and the Notion MCP tools for the remote writes. Use when the user wants to push, sync, or publish an OpenSpec proposal as a Notion RFC or a spec as a Notion design doc.
+
 
 # Sync an OpenSpec change to Notion
 
-This skill is the **apply** half of specutil's determinism boundary. The
-`specutil` binary is pure and never touches the network: it renders the change
-to Markdown deterministically and owns the local identity map (lockfile). You,
-the agent, are the **only** thing that talks to Notion — via the Notion MCP
-tools — and every local-state mutation routes back through `specutil lock set`.
+The `specutil` binary renders your local change artifacts to Markdown; it never
+touches the network. You, the agent, are the **only** thing that talks to
+Notion — via the Notion MCP tools — and every local-state mutation routes back
+through `specutil lock set`.
 
 Notion is **document-grained**, not task-grained: a change projects to one
 Notion page (an RFC from the proposal, or a design doc from the design/specs),
@@ -175,19 +131,10 @@ adjust the rendered Markdown to match. Do **not** put the page title inside
 
 ## Flow: render → review → write → lock set
 
-### 1. Render (deterministic, offline)
+### 1. Render
 
 ```bash
 specutil render <change> --as rfc      # or: --as design
 ```
 
-This emits clean Markdown to stdout. Capture it. The binary also computes a
-content fingerprint you can record; use `specutil diff <change> --target notion`
-to learn whether this is a create (no lock entry) or an update (content drifted
-vs the lockfile).
-
-### 2. Review (confirmation default)
-
-Tell the user what you're about to publish: change name, projection (rfc/design),
-destination parent, and create-vs-update. Unless `--auto` was given, use
 

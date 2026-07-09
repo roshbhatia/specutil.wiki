@@ -4,7 +4,7 @@
 
 ## specutil
 ```
-specutil parses spec-framework change artifacts (OpenSpec in v1) into a normalized IR and projects them into RFCs, design docs, tickets, dependency graphs, and visualizations. The binary is deterministic and performs no network I/O; remote writes are delegated to an agent via the shipped sync skills.
+specutil parses spec-framework change artifacts (OpenSpec in v1) into a normalized IR and projects them into RFCs, design docs, tickets, dependency graphs, and visualizations. Remote writes are delegated to an agent via the shipped sync skills.
 
 Usage:
   specutil [command]
@@ -73,7 +73,6 @@ How it fits in the workflow:
   4. The skill calls `specutil lock set` to record the mapping
 
 Invoke manually when debugging sync issues or building custom integrations.
-The plan is deterministic — identical input always produces identical output.
 
 Usage:
   specutil plan [change] [flags]
