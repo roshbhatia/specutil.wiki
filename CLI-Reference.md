@@ -24,6 +24,7 @@ Flags:
       --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
   -h, --help          help for specutil
   -C, --repo string   repository root containing the openspec/ directory (default ".")
+  -v, --version       version for specutil
 
 Use "specutil [command] --help" for more information about a command.
 ```
