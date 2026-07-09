@@ -164,22 +164,24 @@ Output formats:
   detail   — Per-change ticket detail feed (same as DETAIL in web view)
 
 The --suggest flag infers candidate edges from shared capabilities without
-writing anything — useful for discovering dependency relationships before
-recording them in openspec/specutil.yaml.
+writing anything. Pair with --harness to use an AI model (claude, gemini,
+codex, pi, or any binary on PATH) for deeper semantic analysis.
 
 Typical invocations:
-  specutil graph --as mermaid           # insert into a doc or README
-  specutil graph --suggest              # discover implied edges
-  specutil graph --as json | jq         # pipe to other tools
+  specutil graph --as mermaid                      # insert into a doc or README
+  specutil graph --suggest                         # discover implied edges
+  specutil graph --suggest --harness claude        # AI-powered discovery
+  specutil graph --as json | jq                    # pipe to other tools
 
 Usage:
   specutil graph [flags]
 
 Flags:
-      --as string    output format: json|mermaid|dot|detail (default "json")
-  -h, --help         help for graph
-  -o, --out string   write output to a file instead of stdout
-      --suggest      infer candidate edges from shared capabilities (read-only)
+      --as string        output format: json|mermaid|dot|detail (default "json")
+      --harness string   AI harness for --suggest: claude|gemini|codex|pi|<binary> (default: heuristic only)
+  -h, --help             help for graph
+  -o, --out string       write output to a file instead of stdout
+      --suggest          infer candidate edges from shared capabilities (read-only)
 
 Global Flags:
       --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)

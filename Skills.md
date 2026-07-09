@@ -3,6 +3,51 @@
 Skills drive remote writes — the binary produces a plan; a skill applies it.
 Install skills via your AI coding assistant (Claude Code, Cursor, etc.).
 
+## discover-deps
+
+Discover and suggest inter-change dependency edges using specutil graph --suggest, optionally powered by an AI harness. Use when the user wants to find implied dependencies, asks "what depends on what", or needs to map relationships between changes before planning a sync.
+
+
+# Discover inter-change dependency edges
+
+This skill finds implied dependency relationships between OpenSpec changes and
+helps you record them in `openspec/specutil.yaml`.
+
+Run this before planning a sync (`specutil plan`) to ensure the graph reflects
+actual ordering constraints. Missing edges mean changes that should wait for a
+prerequisite may be synced out of order.
+
+## Flow
+
+### 1. Heuristic discovery (always)
+
+```bash
+specutil graph --suggest
+```
+
+This finds changes that share capabilities — where one change adds a capability
+and another modifies it, a dependency is implied. Review the output.
+
+### 2. AI-powered discovery (optional, recommended)
+
+If an AI harness is available, run semantic analysis too:
+
+```bash
+# Pick the harness matching your environment
+specutil graph --suggest --harness claude
+specutil graph --suggest --harness gemini
+specutil graph --suggest --harness codex
+specutil graph --suggest --harness pi
+```
+
+The harness reads all change proposals and suggests edges based on semantic
+relationships (API usage, data flow, shared concerns) that heuristics miss. Both
+modes output a `SuggestReport` JSON with `candidates`; each candidate has `from`
+(prerequisite), `to` (dependent), and `capability` (reason).
+
+### 3. Review with user
+
+
 ## sync-to-github-issues
 
 Sync an OpenSpec change's tasks to GitHub Issues using specutil CLI for planning and the gh CLI for the remote writes. Use when the user wants to push, sync, or reconcile OpenSpec tasks as GitHub Issues, or asks to "create GitHub issues" from a change.
