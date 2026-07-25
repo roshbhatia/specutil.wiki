@@ -17,7 +17,6 @@ Available Commands:
   lock        Read and write the task-to-external-ID mapping used by sync skills
   plan        Output a create/update/orphan plan for syncing tasks to an external tracker
   render      Render a change into a shareable document (rfc|design|tickets)
-  tui         Open an interactive terminal view of the change board and dependency graph
   web         Open a browser view of the change board, dependency graph, and task details
 
 Flags:
@@ -67,6 +66,12 @@ Computes what create, update, and orphan operations are needed to reconcile
 a change's tasks with an external tracker (Linear, Notion, etc.). The output
 is a JSON plan consumed by the sync skills — you rarely invoke this directly.
 
+Every operation is ready to write: a reader-facing title, the delivery stage
+it belongs to, its sort position, tracker labels, and a rendered Markdown body.
+The plan also carries an `overview` body for the container the target groups
+tickets under, holding the acceptance criteria once. Source numbering (task
+identifiers, phase numbers, spec delta keywords) never appears in that output.
+
 How it fits in the workflow:
   1. Edit tasks in tasks.md
   2. specutil plan --target linear --change my-change
@@ -83,7 +88,7 @@ Flags:
   -h, --help               help for plan
   -o, --out string         write output to a file instead of stdout
       --target string      sync target namespace: linear|notion|github-issues (required)
-      --templates string   override built-in template directory (used for github-issues body rendering)
+      --templates string   override built-in template directory (ticket.md.tmpl, overview.md.tmpl)
 
 Global Flags:
       --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
@@ -155,7 +160,7 @@ Use "specutil lock [command] --help" for more information about a command.
 ```
 Projects the cross-change dependency DAG into a machine-readable format for
 integration with external tools. Primarily used by the skills and CI scripts;
-for interactive browsing use `specutil web` or `specutil tui` instead.
+for interactive browsing use `specutil web` instead.
 
 Output formats:
   json     — Full graph model (nodes + edges) as JSON [default]
@@ -188,34 +193,6 @@ Global Flags:
   -C, --repo string   repository root containing the openspec/ directory (default ".")
 ```
 
-## specutil tui
-```
-Launches a keyboard-driven terminal UI with the same three views as
-`specutil web` but rendered in the terminal — no browser required.
-
-  Kanban  — lifecycle columns (proposed/active/archived) with progress cards.
-            Left/right arrows move the selection; Enter opens the detail panel.
-
-  Graph   — depth-ordered dependency columns; selection highlights neighbors.
-            Tab switches between Kanban and Graph.
-
-  Detail  — side panel showing the execution plan, Why/What Changes narrative,
-            outstanding tasks, and per-stage progress meters.
-
-Use `specutil web` when you want a shareable link or richer rendering.
-Use `specutil tui` for quick in-terminal review or when a browser isn't handy.
-
-Usage:
-  specutil tui [flags]
-
-Flags:
-  -h, --help   help for tui
-
-Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string   repository root containing the openspec/ directory (default ".")
-```
-
 ## specutil web
 ```
 Renders all OpenSpec changes into a self-contained HTML file and opens it
@@ -224,9 +201,10 @@ in the default browser. The page has three views:
   Kanban  — lifecycle board (proposed / active / archived) with per-change
             progress meters. Click a card to open the detail drilldown.
 
-  Graph   — interactive DAG showing each change's stages as nodes with
-            sequential edges within changes and dependency edges across them.
-            Hover to inspect a change; click to open its detail drilldown.
+  Graph   — dependency DAG laid out in waves. A wave is the set of changes
+            whose prerequisites are all satisfied at the same depth, so every
+            change in a wave can be worked in parallel. Node color encodes
+            readiness (ready / in progress / blocked / waiting / done).
 
   Detail  — per-change drilldown: execution plan (stages → tasks), Why /
             What Changes narrative, outstanding tasks, and per-stage chart.
@@ -234,9 +212,6 @@ in the default browser. The page has three views:
 A fresh file is written to the system temp directory on each invocation so
 you always see current data; old files accumulate in /tmp and can be cleared
 periodically. Pass -o to write a specific path or '-' for stdout.
-
-This is the primary day-to-day interface for spec review and progress
-tracking. The TUI (specutil tui) provides the same views in the terminal.
 
 Usage:
   specutil web [flags]

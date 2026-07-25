@@ -33,8 +33,8 @@ specutil --from bmad render --as design --change story-1.1
 ### See what a Linear sync plan would look like
 specutil --from bmad plan --target linear --change story-1.1
 
-### Interactive kanban
-specutil --from bmad tui
+### Open the web dashboard
+specutil --from bmad web
 
 ### Dependency graph (mermaid)
 specutil --from bmad graph --as mermaid
@@ -83,9 +83,6 @@ caller identity from JWT claims that the auth middleware puts in context.
 Run all commands from this directory (`examples/getting-started/`).
 
 ```bash
-### View the interactive terminal dashboard
-specutil tui
-
 ### Open the web dashboard in your browser
 specutil web
 
@@ -149,8 +146,8 @@ specutil --from plan render --as design --change billing-retry
 ### See the Linear sync plan
 specutil --from plan plan --target linear --change billing-retry
 
-### View in the TUI kanban
-specutil --from plan tui
+### Open the web dashboard
+specutil --from plan web
 ```
 
 #### Reading from stdin
