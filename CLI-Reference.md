@@ -10,6 +10,7 @@ Usage:
   specutil [command]
 
 Available Commands:
+  check       Validate changes against the rubric declared in specutil.yaml
   completion  Generate the autocompletion script for the specified shell
   diff        Show what has drifted between local tasks and the sync lockfile
   graph       Output the cross-change dependency graph in various formats

@@ -7,7 +7,7 @@
 Write specs in OpenSpec, BMAD, or a plain `plan.md`. specutil renders them as shareable docs, syncs tasks to Linear, Notion, or GitHub Issues, and shows how your changes depend on each other — all from your repo, no manual copy-paste.
 
 ```
-specutil [render|plan|diff|lock|graph|web] [--from <provider>] [flags]
+specutil [render|plan|diff|lock|graph|check|web] [--from <provider>] [flags]
 ```
 
 
