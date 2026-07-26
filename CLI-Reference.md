@@ -18,6 +18,7 @@ Available Commands:
   lock        Read and write the task-to-external-ID mapping used by sync skills
   plan        Output a create/update/orphan plan for syncing tasks to an external tracker
   render      Render a change into a shareable document (rfc|design|tickets)
+  review      Record a human verdict on a change and report what moved since
   web         Open a browser view of the change board, dependency graph, and task details
 
 Flags:
@@ -210,6 +211,15 @@ in the default browser. The page has three views:
   Detail  — per-change drilldown: execution plan (stages → tasks), Why /
             What Changes narrative, outstanding tasks, and per-stage chart.
 
+Every task takes a comment or a removal request, and the Detail view collects
+a decision. 'Copy feedback' and 'Download' produce the JSON that
+`specutil review ingest` folds back into the change. Nothing is posted: there
+is no server behind the page.
+
+Pass --diff to review the working-tree code alongside the plan. It runs git
+locally, needs --change to say which change the diff belongs to, and defaults
+its base to the commit recorded at that change's last review.
+
 A fresh file is written to the system temp directory on each invocation so
 you always see current data; old files accumulate in /tmp and can be cleared
 periodically. Pass -o to write a specific path or '-' for stdout.
@@ -218,9 +228,12 @@ Usage:
   specutil web [flags]
 
 Flags:
-  -h, --help         help for web
-      --open         open the generated page in the default browser (default true)
-  -o, --out string   output HTML file path (default: timestamped temp file; '-' for stdout)
+      --base string     git ref for --diff (default: the reviewed commit, else HEAD)
+      --change string   change the --diff belongs to
+      --diff            include the working-tree diff for annotation (requires a single change)
+  -h, --help            help for web
+      --open            open the generated page in the default browser (default true)
+  -o, --out string      output HTML file path (default: timestamped temp file; '-' for stdout)
 
 Global Flags:
       --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)

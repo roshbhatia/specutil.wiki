@@ -48,6 +48,51 @@ modes output a `SuggestReport` JSON with `candidates`; each candidate has `from`
 ### 3. Review with user
 
 
+## review-change
+
+Run a human review of a spec change and its code in the browser, then fold the result back into the change. Opens the annotated work graph and working-tree diff with `specutil web`, ingests the reviewer's exported feedback with `specutil review ingest`, and acts on the brief. Use when the user wants to review a plan, change, or diff, asks for feedback on a proposal, says "let me look at this before you build it", or asks what a reviewer said.
+
+
+# Review a change with a human in the loop
+
+Everything specutil renders is a projection of what you wrote. This is the one
+path that goes the other way: a person annotates the change in a browser, and
+their decision comes back as a document you act on.
+
+The binary never opens a socket. The page has nowhere to post to. The loop
+closes because the reviewer hands you a JSON export, not because anything
+connects.
+
+## When to run this
+
+Run it before you start building a change, and again after you revise. A review
+that predates your edits is reported as stale rather than counted as approval,
+so re-running is cheap and never silently blesses unread text.
+
+## Flow
+
+### 1. Open the page
+
+```bash
+specutil web                                # the plan only
+specutil web --diff --change <name>         # the plan and the code you wrote
+```
+
+Use `--diff` once you have written code. It shows the working-tree diff, new
+files included, based on the commit recorded at the last review.
+
+Tell the user to open the change they want to review, then:
+
+- comment on any task (the box under each task card)
+- comment on any diff hunk (the box under each hunk)
+- tick "request removal" for a task that should not exist
+- pick a decision: Approve, Request changes, or Comment only
+- press "Copy feedback", or "Download" for a file
+
+Do not ask them to describe their feedback in chat. The page collects it in a
+form you can act on precisely, keyed to specific tasks.
+
+
 ## sync-to-github-issues
 
 Sync a spec change's tasks to GitHub Issues using specutil CLI for planning and the gh CLI for the remote writes. Use when the user wants to push, sync, or reconcile spec tasks as GitHub Issues, or asks to "create GitHub issues" from a change.
