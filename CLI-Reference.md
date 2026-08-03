@@ -16,6 +16,7 @@ Available Commands:
   graph       Output the cross-change dependency graph in various formats
   help        Help about any command
   lock        Read and write the task-to-external-ID mapping used by sync skills
+  next        Report which subtasks are runnable now
   plan        Output a create/update/orphan plan for syncing tasks to an external tracker
   render      Render a change into a shareable document (rfc|design|tickets)
   review      Record a human verdict on a change and report what moved since
