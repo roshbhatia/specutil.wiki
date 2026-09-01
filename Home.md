@@ -1,14 +1,7 @@
-<div align="center">
-  <img src="https://raw.githubusercontent.com/roshbhatia/specutil/main/assets/logo.svg" alt="specutil mascot" width="96"/>
-  <h1>specutil</h1>
-  <p>Bridge your local spec workflow to the rest of your stack.</p>
-</div>
+# specutil
 
-Write specs in OpenSpec, BMAD, or a plain `plan.md`. specutil renders them as shareable docs, syncs tasks to Linear, Notion, or GitHub Issues, and shows how your changes depend on each other — all from your repo, no manual copy-paste.
-
-```
-specutil [render|plan|diff|lock|graph|check|review|web] [--from <provider>] [flags]
-```
+`specutil` reads local OpenSpec changes and projects them into review artifacts.
+It performs no network I/O.
 
 
 ---

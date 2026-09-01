@@ -4,7 +4,7 @@
 
 ## specutil
 ```
-specutil parses spec-framework change artifacts (OpenSpec in v1) into a normalized IR and projects them into RFCs, design docs, tickets, dependency graphs, and visualizations. Remote writes are delegated to an agent via the shipped sync skills.
+specutil parses spec-framework change artifacts (OpenSpec in v1) into a normalized IR and projects them into RFCs, design docs, tickets, dependency graphs, and visualizations. It performs no network I/O.
 
 Usage:
   specutil [command]
@@ -12,18 +12,14 @@ Usage:
 Available Commands:
   check       Validate changes against the rubric declared in specutil.yaml
   completion  Generate the autocompletion script for the specified shell
-  diff        Show what has drifted between local tasks and the sync lockfile
   graph       Output the cross-change dependency graph in various formats
   help        Help about any command
-  lock        Read and write the task-to-external-ID mapping used by sync skills
   next        Report which subtasks are runnable now
-  plan        Output a create/update/orphan plan for syncing tasks to an external tracker
   render      Render a change into a shareable document (rfc|design|tickets)
   review      Record a human verdict on a change and report what moved since
   web         Open a browser view of the change board, dependency graph, and task details
 
 Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
   -h, --help          help for specutil
   -C, --repo string   repository root containing the openspec/ directory (default ".")
   -v, --version       version for specutil
@@ -59,104 +55,25 @@ Flags:
       --templates string   override built-in template directory
 
 Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
   -C, --repo string   repository root containing the openspec/ directory (default ".")
 ```
 
 ## specutil plan
 ```
-Computes what create, update, and orphan operations are needed to reconcile
-a change's tasks with an external tracker (Linear, Notion, etc.). The output
-is a JSON plan consumed by the sync skills — you rarely invoke this directly.
-
-Every operation is ready to write: a reader-facing title, the delivery stage
-it belongs to, its sort position, tracker labels, and a rendered Markdown body.
-The plan also carries an `overview` body for the container the target groups
-tickets under, holding the acceptance criteria once. Source numbering (task
-identifiers, phase numbers, spec delta keywords) never appears in that output.
-
-How it fits in the workflow:
-  1. Edit tasks in tasks.md
-  2. specutil plan --target linear --change my-change
-  3. A skill reads the plan and performs the actual Linear/Notion API calls
-  4. The skill calls `specutil lock set` to record the mapping
-
-Invoke manually when debugging sync issues or building custom integrations.
-
-Usage:
-  specutil plan [change] [flags]
-
-Flags:
-      --change string      change name to plan (or pass as positional arg)
-  -h, --help               help for plan
-  -o, --out string         write output to a file instead of stdout
-      --target string      sync target namespace: linear|notion|github-issues (required)
-      --templates string   override built-in template directory (ticket.md.tmpl, overview.md.tmpl)
-
-Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string   repository root containing the openspec/ directory (default ".")
+Error: unknown command "plan" for "specutil"
+Run 'specutil --help' for usage.
 ```
 
 ## specutil diff
 ```
-Compares the current tasks.md against the per-change lockfile to surface
-what has been added, changed, or removed since the last sync. Output is JSON.
-
-Use this to audit drift before re-running a sync, or to understand why a
-plan would issue create/update operations. Like `plan`, this is normally
-called by sync skills rather than directly — but it is useful for debugging
-when a task appears to sync-but-not-update.
-
-Example:
-  specutil diff --target linear --change my-change | jq '.changed'
-
-Usage:
-  specutil diff [change] [flags]
-
-Flags:
-      --change string   change name to diff (or pass as positional arg)
-  -h, --help            help for diff
-  -o, --out string      write output to a file instead of stdout
-      --target string   sync target namespace: linear|notion|github-issues (required)
-
-Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string   repository root containing the openspec/ directory (default ".")
+Error: unknown command "diff" for "specutil"
+Run 'specutil --help' for usage.
 ```
 
 ## specutil lock
 ```
-Manages the per-change lockfile that records which local task maps to which
-external ticket (Linear issue ID, Notion page ID, etc.).
-
-  lock get <identity>                    — read a mapping; exits 3 if absent
-  lock set <identity> <external-id>      — write a mapping
-
-The lockfile is written by sync skills after they create or update an external
-record. You should rarely need to call this directly — use `specutil diff` to
-audit the mapping state, and `specutil plan` to preview what a sync would do.
-
-When a task is renamed or moved between stages, the identity hash changes and
-the old mapping becomes orphaned — `specutil plan` will flag it for deletion.
-
-Usage:
-  specutil lock [command]
-
-Available Commands:
-  get         Read a lock entry; exits 3 if no mapping exists
-  set         Write a lock entry
-
-Flags:
-      --change string   change owning the lockfile
-  -h, --help            help for lock
-      --target string   sync target namespace (e.g. linear|notion)
-
-Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string   repository root containing the openspec/ directory (default ".")
-
-Use "specutil lock [command] --help" for more information about a command.
+Error: unknown command "lock" for "specutil"
+Run 'specutil --help' for usage.
 ```
 
 ## specutil graph
@@ -192,7 +109,6 @@ Flags:
       --suggest          infer candidate edges from shared capabilities (read-only)
 
 Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
   -C, --repo string   repository root containing the openspec/ directory (default ".")
 ```
 
@@ -237,39 +153,14 @@ Flags:
   -o, --out string      output HTML file path (default: timestamped temp file; '-' for stdout)
 
 Global Flags:
-      --from string   input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
   -C, --repo string   repository root containing the openspec/ directory (default ".")
 ```
 
 ## specutil lock get / set
 ```
-Read a lock entry; exits 3 if no mapping exists
+Error: unknown command "lock" for "specutil"
+Run 'specutil --help' for usage.
 
-Usage:
-  specutil lock get <identity> [flags]
-
-Flags:
-  -h, --help   help for get
-
-Global Flags:
-      --change string   change owning the lockfile
-      --from string     input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string     repository root containing the openspec/ directory (default ".")
-      --target string   sync target namespace (e.g. linear|notion)
-
-Write a lock entry
-
-Usage:
-  specutil lock set <identity> <external-id> [flags]
-
-Flags:
-      --content-hash string   content hash to record for drift detection
-  -h, --help                  help for set
-      --title string          item title to retain for fuzzy re-match
-
-Global Flags:
-      --change string   change owning the lockfile
-      --from string     input provider: openspec|bmad|plan|stdin|<script-adapter> (default: auto-detect)
-  -C, --repo string     repository root containing the openspec/ directory (default ".")
-      --target string   sync target namespace (e.g. linear|notion)
+Error: unknown command "lock" for "specutil"
+Run 'specutil --help' for usage.
 ```
