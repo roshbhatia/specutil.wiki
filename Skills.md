@@ -5,7 +5,7 @@ Install skills via your AI coding assistant (Claude Code, Cursor, etc.).
 
 ## discover-deps
 
-Discover and suggest inter-change dependency edges using specutil graph --suggest, optionally powered by an AI harness. Use when the user wants to find implied dependencies, asks "what depends on what", or needs to map relationships between changes before planning a sync.
+Find candidate ordering constraints between OpenSpec changes using shared capabilities or a configured suggestion provider. Review the evidence before recording an edge.
 
 
 # Discover inter-change dependency edges
@@ -28,29 +28,29 @@ specutil graph --suggest
 This finds changes that share capabilities, where one change adds a capability
 and another modifies it, a dependency is implied. Review the output.
 
-### 2. AI-powered discovery (optional, recommended)
+### 2. Optional semantic suggestions
 
-If an AI harness is available, run semantic analysis too:
+When semantic analysis is wanted, select an installed suggestion provider. For the optional command provider, pass an executable configured to handle its prompt and return the expected JSON.
 
-```bash
-# Pick the harness matching your environment
-specutil graph --suggest --harness claude
-specutil graph --suggest --harness gemini
-specutil graph --suggest --harness codex
-specutil graph --suggest --harness pi
+```sh
+specutil graph --suggest --provider command --command my-agent
 ```
 
-The harness reads all change proposals and suggests edges based on semantic
-relationships (API usage, data flow, shared concerns) that heuristics miss. Both
-modes output a `SuggestReport` JSON with `candidates`; each candidate has `from`
-(prerequisite), `to` (dependent), and `capability` (reason).
+Both the heuristic and provider results use `candidates`. Each candidate names the prerequisite in `from`, the dependent change in `to`, and the reason in `capability`.
 
-### 3. Review with user
+### 3. Review the candidates
 
+Show new edges with their evidence. A request to discover dependencies ends with the proposed edges. If the user asks to apply particular edges, use that selection.
+
+### 4. Apply accepted edges
+
+For each accepted candidate `{from, to}`, add it to `openspec/specutil.yaml`.
+The manifest accepts two equivalent spellings. Match whichever the file already
+uses; use `changes:` for a new file.
 
 ## review-change
 
-Run a human review of a spec change and its code in the browser, then fold the result back into the change. Opens the annotated work graph and working-tree diff with `specutil web`, ingests the reviewer's exported feedback with `specutil review ingest`, and acts on the brief. Use when the user wants to review a plan, change, or diff, asks for feedback on a proposal, says "let me look at this before you build it", or asks what a reviewer said.
+Collect a human review of an OpenSpec change and its diff in the specutil browser view. Import the exported feedback and check whether the verdict covers the current revision.
 
 
 # Review a change with a human in the loop
